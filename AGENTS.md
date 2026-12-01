@@ -23,7 +23,7 @@ This repository is the source for Zhou Kai's personal website. Preserve its exis
 
 ## Portfolio
 
-Add or remove each portfolio entry as a same-basename `YYYY-MM-DD.md` / `.mp4` pair under `portfolio/`. For GitHub projects, set frontmatter `link` to the repository URL and `stars` to its current count so a real value remains visible when GitHub cannot be reached. Verify video playback, project links, star display, dark mode, and narrow screens.
+Add or remove each portfolio entry as a same-basename `YYYY-MM-DD.md` / `.mp4` pair under `portfolio/`. For GitHub projects, set frontmatter `link` to the repository URL (stars are fetched live from GitHub). Verify video playback, project links, star display, dark mode, and narrow screens.
 
 ## Deferred Restores
 
