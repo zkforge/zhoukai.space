@@ -309,8 +309,8 @@ onMounted(() => {
       </h2>
       <p class="text-sm op60 m-0 leading-relaxed">
         <I18n
-          zh="请在 Vercel 项目后台或本地 .env.local 中配置 STEAM_API_KEY 与 STEAM_ID。"
-          en="Set STEAM_API_KEY and STEAM_ID in Vercel project settings or local .env.local."
+          zh="请在 Netlify 站点后台或本地 .env.local 中配置 STEAM_API_KEY 与 STEAM_ID。"
+          en="Set STEAM_API_KEY and STEAM_ID in Netlify site settings or local .env.local."
         />
       </p>
       <div class="pt-2 flex flex-wrap items-center justify-center gap-3 font-mono text-xs">

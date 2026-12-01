@@ -1,11 +1,10 @@
-import type { IncomingMessage, ServerResponse } from 'node:http'
 import type {
   SteamAchievementSummary,
   SteamApiResponse,
   SteamGameItem,
   SteamPersonaState,
   SteamProfile,
-} from '../src/types/steam'
+} from '../../src/types/steam'
 
 const STEAM_API_BASE = 'https://api.steampowered.com'
 const CORE_TIMEOUT_MS = 8000
@@ -477,14 +476,16 @@ export async function fetchSteamSnapshot(
   }
 }
 
-export default async function handler(req: IncomingMessage, res: ServerResponse) {
-  const method = req.method?.toUpperCase() || 'GET'
+export default async function handler(req: Request): Promise<Response> {
+  const method = req.method.toUpperCase()
   if (method !== 'GET' && method !== 'HEAD') {
-    res.statusCode = 405
-    res.setHeader('Allow', 'GET, HEAD')
-    res.setHeader('Content-Type', 'application/json; charset=utf-8')
-    res.end(JSON.stringify({ status: 'error', message: 'Method not allowed' }))
-    return
+    return new Response(JSON.stringify({ status: 'error', message: 'Method not allowed' }), {
+      status: 405,
+      headers: {
+        'Allow': 'GET, HEAD',
+        'Content-Type': 'application/json; charset=utf-8',
+      },
+    })
   }
 
   const { payload, cacheControl } = await fetchSteamSnapshot(
@@ -492,14 +493,18 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     process.env.STEAM_ID,
   )
 
-  res.statusCode = 200
-  res.setHeader('Content-Type', 'application/json; charset=utf-8')
-  res.setHeader('Cache-Control', cacheControl)
-
-  if (method === 'HEAD') {
-    res.end()
-    return
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': cacheControl === 'no-store'
+      ? 'no-store'
+      : 'public, max-age=0, must-revalidate',
   }
 
-  res.end(JSON.stringify(payload))
+  if (cacheControl !== 'no-store')
+    headers['Netlify-CDN-Cache-Control'] = `${cacheControl}, durable`
+
+  return new Response(method === 'HEAD' ? null : JSON.stringify(payload), {
+    status: 200,
+    headers,
+  })
 }

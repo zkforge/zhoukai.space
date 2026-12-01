@@ -23,7 +23,7 @@ import Exclude from 'vite-plugin-optimize-exclude'
 import SVG from 'vite-svg-loader'
 import { VueRouterAutoImports } from 'vue-router/unplugin'
 import VueRouter from 'vue-router/vite'
-import { fetchSteamSnapshot } from './api/steam'
+import { fetchSteamSnapshot } from './netlify/functions/steam'
 import { slugify } from './scripts/slugify'
 
 export default defineConfig({
