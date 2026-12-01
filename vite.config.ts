@@ -17,12 +17,13 @@ import IconsResolver from 'unplugin-icons/resolver'
 import Icons from 'unplugin-icons/vite'
 import Components from 'unplugin-vue-components/vite'
 import Markdown from 'unplugin-vue-markdown/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import Inspect from 'vite-plugin-inspect'
 import Exclude from 'vite-plugin-optimize-exclude'
 import SVG from 'vite-svg-loader'
 import { VueRouterAutoImports } from 'vue-router/unplugin'
 import VueRouter from 'vue-router/vite'
+import { fetchSteamSnapshot } from './api/steam'
 import { slugify } from './scripts/slugify'
 
 export default defineConfig({
@@ -207,6 +208,45 @@ export default defineConfig({
     }),
 
     Exclude(),
+
+    {
+      name: 'steam-api-dev-middleware',
+      configureServer(server) {
+        let devCache: { expiresAt: number, body: string, cacheControl: string } | null = null
+
+        server.middlewares.use(async (req, res, next) => {
+          const pathname = req.url?.split('?')[0]
+          if (pathname !== '/api/steam')
+            return next()
+
+          if (devCache && Date.now() < devCache.expiresAt) {
+            res.statusCode = 200
+            res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.setHeader('Cache-Control', devCache.cacheControl)
+            res.end(devCache.body)
+            return
+          }
+
+          const env = loadEnv(server.config.mode, process.cwd(), '')
+          const { payload, cacheControl } = await fetchSteamSnapshot(
+            env.STEAM_API_KEY || process.env.STEAM_API_KEY,
+            env.STEAM_ID || process.env.STEAM_ID,
+          )
+          const body = JSON.stringify(payload)
+          if (payload.status === 'ok') {
+            devCache = {
+              expiresAt: Date.now() + 60_000,
+              body,
+              cacheControl,
+            }
+          }
+          res.statusCode = 200
+          res.setHeader('Content-Type', 'application/json; charset=utf-8')
+          res.setHeader('Cache-Control', cacheControl)
+          res.end(body)
+        })
+      },
+    },
 
   ],
 
