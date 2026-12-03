@@ -42,9 +42,6 @@ const { y: scroll } = useWindowScroll()
         <RouterLink class="nav-item" to="/photos" :title="t('照片', 'Photos')" :aria-label="t('照片', 'Photos')">
           <div i-ri-camera-3-line />
         </RouterLink>
-        <RouterLink class="nav-item" to="/games" :title="t('游戏', 'Games')" :aria-label="t('游戏', 'Games')">
-          <div i-ri-gamepad-line />
-        </RouterLink>
         <!-- <RouterLink class="nav-item" to="/nav" title="Links">
           <div i-ri-compass-3-line />
           <span class="lt-md:hidden">Links</span>
